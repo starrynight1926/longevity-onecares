@@ -27,8 +27,18 @@
                 <span class="inline-flex h-8 w-8 rounded-lg bg-brand-600 text-white items-center justify-center font-bold">O</span>
                 <span class="text-lg font-semibold text-brand-700">OneCare365</span>
             </a>
-            <nav class="text-sm">
+            <nav class="text-sm flex items-center gap-4">
                 <a href="{{ route('patients.index') }}" class="text-slate-600 hover:text-brand-700">Hồ sơ bệnh nhân</a>
+                @auth
+                    @if(auth()->user()->is_admin)
+                        <a href="{{ route('admin.index') }}" class="text-slate-600 hover:text-brand-700">Khu quản lý</a>
+                    @endif
+                    <span class="text-slate-400">{{ auth()->user()->email }}</span>
+                    <form method="POST" action="{{ route('logout') }}" class="inline">
+                        @csrf
+                        <button class="text-slate-600 hover:text-brand-700">Đăng xuất</button>
+                    </form>
+                @endauth
             </nav>
         </div>
     </header>

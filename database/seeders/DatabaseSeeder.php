@@ -3,12 +3,30 @@
 namespace Database\Seeders;
 
 use App\Models\Patient;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        User::updateOrCreate(
+            ['email' => 'admin@onecare.test'],
+            [
+                'name' => 'Admin OneCare',
+                'password' => 'OneCare@2026',
+                'is_admin' => true,
+            ],
+        );
+
+        $this->call([
+            GeneCatalogSeeder::class,
+            CancerCatalogSeeder::class,
+            LabCatalogSeeder::class,
+            SectionCatalogSeeder::class,
+            SampleReportSeeder::class,
+        ]);
+
         $samples = [
             [
                 'full_name' => 'Trần Minh Anh',
