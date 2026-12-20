@@ -42,15 +42,13 @@ body { padding: 0; }
 
 @media print {
     @page { size: A4 portrait; margin: 0; }
-    html, body { background: #F7F5F0; width: 210mm; }
+    html, body { background: #F7F5F0; }
     .preview-toolbar, .preview-hint { display: none !important; }
     .preview-stage { padding: 0; margin: 0; }
     .preview-stage .page {
         margin: 0 auto;
         box-shadow: none;
         page-break-after: always;
-        width: 210mm;
-        height: 297mm;
         overflow: hidden;
     }
     .preview-stage .page:last-child { page-break-after: auto; }

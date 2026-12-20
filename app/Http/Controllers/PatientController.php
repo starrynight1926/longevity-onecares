@@ -62,7 +62,7 @@ class PatientController extends Controller
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.patient', ['patient' => $patient])
             ->setPaper('a4', 'portrait')
             ->setOptions([
-                'dpi' => 96,
+                'dpi' => 72,
                 'defaultFont' => 'DejaVu Sans',
                 'isRemoteEnabled' => false,
                 'isHtml5ParserEnabled' => true,
