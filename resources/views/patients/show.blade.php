@@ -28,7 +28,7 @@
     <div class="flex items-center justify-between mb-6">
         <h1 class="text-2xl font-semibold text-slate-900">Hồ sơ <span class="font-mono text-brand-700">{{ $patient->record_code }}</span></h1>
         <div class="flex gap-2">
-            <a href="{{ route('patients.pdf', $patient) }}" class="rounded-lg bg-brand-600 px-4 py-2 text-white text-sm hover:bg-brand-700">In PDF</a>
+            <a href="{{ route('patients.pdf.preview', $patient) }}" class="rounded-lg bg-brand-600 px-4 py-2 text-white text-sm hover:bg-brand-700">In PDF</a>
             <a href="{{ route('patients.edit', $patient) }}" class="rounded-lg border border-brand-600 px-4 py-2 text-brand-700 text-sm hover:bg-brand-50">Sửa</a>
             <a href="{{ route('patients.index') }}" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-slate-700 text-sm hover:bg-slate-100">← Quay lại</a>
         </div>

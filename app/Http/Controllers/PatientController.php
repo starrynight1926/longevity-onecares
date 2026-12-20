@@ -52,6 +52,11 @@ class PatientController extends Controller
         return redirect()->route('patients.index')->with('status', 'Đã cập nhật hồ sơ ' . $patient->record_code . '.');
     }
 
+    public function pdfPreview(Patient $patient)
+    {
+        return view('pdf.preview', compact('patient'));
+    }
+
     public function pdf(Patient $patient)
     {
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.patient', ['patient' => $patient])

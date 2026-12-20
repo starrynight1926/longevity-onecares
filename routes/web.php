@@ -18,6 +18,7 @@ Route::post('/logout', [LoginController::class, 'logout'])
 Route::middleware('auth')->group(function () {
     Route::view('/dashboard', 'dashboard')->name('dashboard');
 
+    Route::get('patients/{patient}/pdf/preview', [PatientController::class, 'pdfPreview'])->name('patients.pdf.preview');
     Route::get('patients/{patient}/pdf', [PatientController::class, 'pdf'])->name('patients.pdf');
     Route::resource('patients', PatientController::class);
 
