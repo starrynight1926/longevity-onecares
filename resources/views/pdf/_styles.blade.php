@@ -1,7 +1,7 @@
 @page { size: A4 portrait; margin: 0; }
 * { box-sizing: border-box; }
 body { font-family: 'DejaVu Sans', sans-serif; color: #283746; background: #F7F5F0; margin: 0; }
-.page { width: 210mm; height: 297mm; padding: 18mm 14mm; page-break-after: always; position: relative; background: #F7F5F0; overflow: hidden; }
+.page { width: 210mm; height: 297mm; padding: 18mm 14mm; margin: 0; page-break-after: always; page-break-inside: avoid; position: relative; background: #F7F5F0; overflow: hidden; }
 .page:last-child { page-break-after: auto; }
 .chrome-top { position: absolute; top: 8mm; left: 14mm; right: 14mm; font-size: 9pt; color: #10293F; letter-spacing: 3px; font-weight: bold; }
 .chrome-top .right { float: right; letter-spacing: 1px; font-weight: normal; color: #607381; }

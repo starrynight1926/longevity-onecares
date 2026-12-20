@@ -60,7 +60,14 @@ class PatientController extends Controller
     public function pdf(Patient $patient)
     {
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.patient', ['patient' => $patient])
-            ->setPaper('a4', 'portrait');
+            ->setPaper('a4', 'portrait')
+            ->setOptions([
+                'dpi' => 96,
+                'defaultFont' => 'DejaVu Sans',
+                'isRemoteEnabled' => false,
+                'isHtml5ParserEnabled' => true,
+                'defaultPaperSize' => 'a4',
+            ]);
         $filename = sprintf('OC365-%s-%s.pdf',
             $patient->record_code ?: 'NA',
             now()->format('Ymd'));
