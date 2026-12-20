@@ -1,0 +1,24 @@
+O OneCare365                                  H s bnh nhân
+
+H s OC365-GEN-0001                            In PDF Sa  Quay li
+
+Mã h s              OC365-GEN-0001
+H tên               Trn Minh Anh
+Gii tính            Nam
+Ngày sinh           12/05/1987
+Tui                 39
+Ngày báo cáo        20/12/2026
+Tin s: Tng huyt áp  Có - b
+Tin s: ái tháo ng   Có - m
+Tin s: t qu         Không
+Tin s: Ung th       Có - ông ni (d dày)
+Tin s: Tim mch      Không rõ
+Gic ng              6.3 gi/êm
+Vn ng               5.000 bc/ngày
+Dinh dng            Nhiu tinh bt, ít rau
+Ru bia              2-3 ln/tun
+Thuc lá             Không
+Triu chng           Mt mi, au u nh bui chiu.
+Ghi chú                    --
+
+© 2026 OneCare365 -- demo
