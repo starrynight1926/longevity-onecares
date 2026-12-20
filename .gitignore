@@ -24,3 +24,6 @@ yarn-error.log
 
 # scratch areas
 /.sleepytoken/
+
+# aismemory status file holds API key — never commit
+.ai-memory-status.md
