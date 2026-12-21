@@ -17,26 +17,52 @@ class StorePatientRequest extends FormRequest
         $patientId = $this->route('patient')?->id ?? null;
 
         return [
+            // Hành chính
+            'record_code' => ['required', 'string', 'max:50', Rule::unique('patients', 'record_code')->ignore($patientId)],
+            'pid' => 'nullable|string|max:50',
             'full_name' => 'required|string|max:150',
             'dob' => 'required|date|before:today',
             'gender' => 'required|in:nam,nu,khac',
-            'record_code' => [
-                'required', 'string', 'max:50',
-                Rule::unique('patients', 'record_code')->ignore($patientId),
-            ],
+            'job' => 'nullable|string|max:100',
+            'ethnicity' => 'nullable|string|max:50',
+            'expat' => 'nullable|string|max:50',
+            'address' => 'nullable|string|max:255',
+            'phone' => 'nullable|string|max:32',
+            'insurance' => 'nullable|string|max:100',
+            'family_contact_name' => 'nullable|string|max:150',
+            'family_contact_phone' => 'nullable|string|max:32',
+            'exam_date' => 'nullable|date',
             'report_date' => 'nullable|date',
-            'family_hypertension' => 'nullable|string|max:255',
-            'family_diabetes' => 'nullable|string|max:255',
-            'family_stroke' => 'nullable|string|max:255',
-            'family_cancer' => 'nullable|string|max:255',
-            'family_heart_disease' => 'nullable|string|max:255',
-            'lifestyle_sleep' => 'nullable|string|max:255',
-            'lifestyle_exercise' => 'nullable|string|max:255',
-            'lifestyle_nutrition' => 'nullable|string|max:255',
-            'lifestyle_alcohol' => 'nullable|string|max:255',
-            'lifestyle_smoking' => 'nullable|string|max:255',
-            'symptoms' => 'nullable|string',
+
+            // Hỏi bệnh
+            'chief_complaint' => 'nullable|string',
+            'present_illness' => 'nullable|string',
+            'past_history' => 'nullable|string',
+            'family_history' => 'nullable|string',
+
+            // Sinh hiệu
+            'vital_pulse' => 'nullable|integer|min:0|max:300',
+            'vital_temp' => 'nullable|numeric|min:30|max:45',
+            'vital_bp' => 'nullable|string|max:20',
+            'vital_br' => 'nullable|integer|min:0|max:100',
+            'vital_weight' => 'nullable|numeric|min:0|max:500',
+            'vital_height' => 'nullable|numeric|min:0|max:300',
+
+            // Khám LS
+            'exam_general' => 'nullable|string',
+            'exam_systems' => 'nullable|string',
+
+            // Kết luận
+            'diagnosis' => 'nullable|string',
+            'treatment' => 'nullable|string',
+            'followup_date' => 'nullable|date',
             'notes' => 'nullable|string',
+
+            // Lab items (array theo id)
+            'lab' => 'nullable|array',
+            'lab.*.value' => 'nullable|string|max:100',
+            'lab.*.grade' => 'nullable|in:A,B,C,D',
+            'lab.*.note' => 'nullable|string|max:255',
         ];
     }
 
