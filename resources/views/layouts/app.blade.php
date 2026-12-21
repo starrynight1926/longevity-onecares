@@ -33,7 +33,7 @@
                     @can('admin')
                         <a href="{{ route('admin.index') }}" class="text-slate-600 hover:text-brand-700">Khu quản lý</a>
                     @endcan
-                    <span class="text-slate-400">{{ auth()->user()->email }}</span>
+                    <span class="text-slate-400">{{ auth()->user()->username }}</span>
                     <form method="POST" action="{{ route('logout') }}" class="inline">
                         @csrf
                         <button class="text-slate-600 hover:text-brand-700">Đăng xuất</button>

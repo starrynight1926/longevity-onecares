@@ -21,6 +21,11 @@ class Patient extends Model
         return $this->hasMany(PatientLabItem::class)->orderBy('order_no');
     }
 
+    public function imaging(): HasMany
+    {
+        return $this->hasMany(PatientImaging::class)->orderBy('order_no')->orderBy('id');
+    }
+
     public function getAgeAttribute(): ?int
     {
         return $this->dob?->age;

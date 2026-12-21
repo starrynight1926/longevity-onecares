@@ -4,10 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StorePatientRequest;
 use App\Models\Patient;
+use App\Models\PatientImaging;
+use App\Models\PatientImagingImage;
 use App\Models\PatientLabItem;
+use App\Support\ImagingCatalog;
 use App\Support\LabTemplate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class PatientController extends Controller
 {
@@ -34,6 +38,7 @@ class PatientController extends Controller
         return view('patients.create', [
             'patient' => $patient,
             'labGroups' => $this->labGroupsForForm(null),
+            'imagingCatalog' => $this->imagingCatalogForForm(),
         ]);
     }
 
@@ -42,10 +47,12 @@ class PatientController extends Controller
         $patient = DB::transaction(function () use ($request) {
             $data = $request->validated();
             $lab = $data['lab'] ?? [];
-            unset($data['lab']);
+            $imaging = $data['imaging'] ?? [];
+            unset($data['lab'], $data['imaging']);
 
             $patient = Patient::create($data);
             $this->seedLabItemsFromTemplate($patient, $lab);
+            $this->syncImaging($patient, $request, $imaging);
             return $patient;
         });
 
@@ -55,7 +62,7 @@ class PatientController extends Controller
 
     public function show(Patient $patient)
     {
-        $patient->load('labItems');
+        $patient->load(['labItems', 'imaging.images']);
         return view('patients.show', compact('patient'));
     }
 
@@ -64,10 +71,11 @@ class PatientController extends Controller
         if ($patient->labItems()->count() === 0) {
             $this->seedLabItemsFromTemplate($patient, []);
         }
-        $patient->load('labItems');
+        $patient->load(['labItems', 'imaging.images']);
         return view('patients.edit', [
             'patient' => $patient,
             'labGroups' => $this->labGroupsForForm($patient),
+            'imagingCatalog' => $this->imagingCatalogForForm(),
         ]);
     }
 
@@ -76,7 +84,8 @@ class PatientController extends Controller
         DB::transaction(function () use ($request, $patient) {
             $data = $request->validated();
             $lab = $data['lab'] ?? [];
-            unset($data['lab']);
+            $imaging = $data['imaging'] ?? [];
+            unset($data['lab'], $data['imaging']);
 
             $patient->update($data);
 
@@ -89,6 +98,8 @@ class PatientController extends Controller
                         'note' => $fields['note'] ?? null,
                     ]);
             }
+
+            $this->syncImaging($patient, $request, $imaging);
         });
 
         return redirect()->route('patients.show', $patient)
@@ -97,13 +108,19 @@ class PatientController extends Controller
 
     public function pdfPreview(Patient $patient)
     {
-        $patient->load('labItems');
+        $patient->load(['labItems', 'imaging.images']);
         return view('pdf.preview', compact('patient'));
+    }
+
+    public function result(Patient $patient)
+    {
+        $patient->load(['labItems', 'imaging.images']);
+        return view('pdf.result', compact('patient'));
     }
 
     public function pdf(Patient $patient)
     {
-        $patient->load('labItems');
+        $patient->load(['labItems', 'imaging.images']);
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.patient', ['patient' => $patient])
             ->setPaper('a4', 'portrait')
             ->setOptions([
@@ -112,6 +129,7 @@ class PatientController extends Controller
                 'isRemoteEnabled' => false,
                 'isHtml5ParserEnabled' => true,
                 'defaultPaperSize' => 'a4',
+                'chroot' => [public_path(), storage_path('app/public')],
             ]);
         $filename = sprintf('OC365-%s-%s.pdf',
             $patient->record_code ?: 'NA',
@@ -174,5 +192,96 @@ class PatientController extends Controller
 
         // Loại group rỗng
         return array_filter($groups, fn ($g) => count($g['items']) > 0);
+    }
+
+    /** Gom catalog hình ảnh theo group để render modal "+ Thêm dịch vụ". */
+    private function imagingCatalogForForm(): array
+    {
+        $groups = [];
+        foreach (ImagingCatalog::GROUPS as $key => $label) {
+            $groups[$key] = ['label' => $label, 'items' => []];
+        }
+        foreach (ImagingCatalog::items() as $it) {
+            if (isset($groups[$it['group']])) {
+                $groups[$it['group']]['items'][] = $it;
+            }
+        }
+        return array_filter($groups, fn ($g) => count($g['items']) > 0);
+    }
+
+    /** Xử lý mục imaging: cập nhật kết luận + ảnh (nhiều ảnh), thêm mới, xoá. */
+    private function syncImaging(Patient $patient, Request $request, array $items): void
+    {
+        foreach ($items as $key => $row) {
+            $id = isset($row['id']) ? (int) $row['id'] : null;
+            $remove = ! empty($row['remove']);
+
+            if ($id && $remove) {
+                $existing = PatientImaging::where('patient_id', $patient->id)->with('images')->find($id);
+                if ($existing) {
+                    foreach ($existing->images as $img) {
+                        Storage::disk('public')->delete($img->path);
+                    }
+                    if ($existing->image_path) {
+                        Storage::disk('public')->delete($existing->image_path);
+                    }
+                    $existing->delete();
+                }
+                continue;
+            }
+
+            // Upload nhiều ảnh (name="imaging[key][images][]")
+            $newPaths = [];
+            $files = $request->file("imaging.$key.images");
+            if (is_array($files)) {
+                foreach ($files as $f) {
+                    if ($f) $newPaths[] = $f->store("imaging/{$patient->id}", 'public');
+                }
+            }
+            // Fallback: input single ảnh cũ
+            $single = $request->file("imaging.$key.image");
+            if ($single) {
+                $newPaths[] = $single->store("imaging/{$patient->id}", 'public');
+            }
+
+            if ($id) {
+                $existing = PatientImaging::where('patient_id', $patient->id)->find($id);
+                if (! $existing) continue;
+                $existing->description = $row['description'] ?? null;
+                $existing->conclusion = $row['conclusion'] ?? null;
+                $existing->doctor_name = $row['doctor_name'] ?? null;
+                $existing->save();
+
+                // Xoá ảnh được tick remove
+                $removeImgIds = (array) ($row['remove_image'] ?? []);
+                if ($removeImgIds) {
+                    foreach ($existing->images()->whereIn('id', $removeImgIds)->get() as $img) {
+                        Storage::disk('public')->delete($img->path);
+                        $img->delete();
+                    }
+                }
+
+                // Thêm ảnh mới
+                foreach ($newPaths as $p) {
+                    $existing->images()->create(['path' => $p, 'order_no' => $existing->images()->max('order_no') + 1]);
+                }
+            } else {
+                $name = trim((string) ($row['name'] ?? ''));
+                if ($name === '') continue;
+                $imaging = PatientImaging::create([
+                    'patient_id' => $patient->id,
+                    'code' => $row['code'] ?? null,
+                    'group' => $row['group'] ?? null,
+                    'name' => $name,
+                    'description' => $row['description'] ?? null,
+                    'conclusion' => $row['conclusion'] ?? null,
+                    'doctor_name' => $row['doctor_name'] ?? null,
+                    'order_no' => $patient->imaging()->max('order_no') + 1,
+                ]);
+                foreach ($newPaths as $i => $p) {
+                    $imaging->images()->create(['path' => $p, 'order_no' => $i]);
+                }
+            }
+        }
     }
 }

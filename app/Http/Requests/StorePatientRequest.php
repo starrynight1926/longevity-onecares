@@ -63,6 +63,22 @@ class StorePatientRequest extends FormRequest
             'lab.*.value' => 'nullable|string|max:100',
             'lab.*.grade' => 'nullable|in:A,B,C,D',
             'lab.*.note' => 'nullable|string|max:255',
+
+            // Imaging items (dynamic — xử lý riêng ở controller)
+            'imaging' => 'nullable|array',
+            'imaging.*.id' => 'nullable|integer',
+            'imaging.*.code' => 'nullable|string|max:20',
+            'imaging.*.group' => 'nullable|string|max:40',
+            'imaging.*.name' => 'nullable|string|max:255',
+            'imaging.*.description' => 'nullable|string',
+            'imaging.*.conclusion' => 'nullable|string',
+            'imaging.*.doctor_name' => 'nullable|string|max:150',
+            'imaging.*.remove' => 'nullable',
+            'imaging.*.image' => 'nullable|image|max:5120',
+            'imaging.*.images' => 'nullable|array',
+            'imaging.*.images.*' => 'nullable|image|max:5120',
+            'imaging.*.remove_image' => 'nullable|array',
+            'imaging.*.remove_image.*' => 'nullable|integer',
         ];
     }
 

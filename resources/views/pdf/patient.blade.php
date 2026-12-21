@@ -8,6 +8,6 @@
 </style>
 </head>
 <body>
-@include('pdf._body')
+@include('pdf._body', ['forPdf' => true])
 </body>
 </html>

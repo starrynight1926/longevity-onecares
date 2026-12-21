@@ -26,10 +26,10 @@
 
 {{-- ============ 1. COVER ============ --}}
 <div class="page">
-    <div class="chrome-top">ONECARE365<span class="right">PHIẾU KHÁM BỆNH</span></div>
+    <div class="chrome-top">ONECARE365<span class="right">BÁO CÁO SỨC KHỎE</span></div>
     <div class="cover-ornament"></div>
     <div class="cover-inner">
-        <h1 class="title">ONECARE365<br><span class="accent">Phiếu khám bệnh</span></h1>
+        <h1 class="title">ONECARE365<br><span class="accent">Báo cáo sức khỏe</span></h1>
         <div class="subtitle">{{ $val($patient->full_name) }}</div>
         <div class="code">MÃ HỒ SƠ: {{ $val($patient->record_code) }}</div>
         <div class="date">Ngày báo cáo: {{ $fmt($patient->report_date) }}</div>
@@ -39,12 +39,12 @@
 
 {{-- ============ 2. THÔNG TIN CÁ NHÂN (1 trang, 2 cột, icon mỗi dòng) ============ --}}
 <div class="page">
-    <div class="chrome-top">ONECARE365<span class="right">A · HÀNH CHÍNH</span></div>
+    <div class="chrome-top">ONECARE365<span class="right">THÔNG TIN CÁ NHÂN</span></div>
 
     <div class="sec-head">
         <table><tr>
             <td>@include('pdf._icon', ['name' => 'id', 'size' => '12mm'])</td>
-            <td><div class="title-txt">Thông tin bệnh nhân</div><div class="desc">A. Hành chính · theo mẫu phiếu khám</div></td>
+            <td><div class="title-txt">Thông tin cá nhân</div><div class="desc">Hành chính · liên hệ · ngày khám</div></td>
         </tr></table>
     </div>
 
@@ -77,7 +77,7 @@
     </table>
 
     <div style="margin-top: 8mm;">
-        <h3 class="col-title">B. Hỏi bệnh</h3>
+        <h3 class="col-title">Tiểu sử và bệnh lý</h3>
         <div class="label">Lý do đến khám</div><div class="value">{{ $val($patient->chief_complaint) }}</div>
         <div class="divider"></div>
         <div class="label">Quá trình bệnh lý</div><div class="value">{{ $val($patient->present_illness) }}</div>
@@ -87,24 +87,24 @@
         <div class="label">Tiền sử gia đình</div><div class="value">{{ $val($patient->family_history) }}</div>
     </div>
 
-    <div class="chrome-bot">A/B · Hành chính & Hỏi bệnh<span class="right">{{ $page() }}</span></div>
+    <div class="chrome-bot">Thông tin cá nhân · Tiểu sử và bệnh lý<span class="right">{{ $page() }}</span></div>
 </div>
 
 {{-- ============ 3. SINH HIỆU + KHÁM LS (1 trang, 2 cột) ============ --}}
 <div class="page">
-    <div class="chrome-top">ONECARE365<span class="right">SINH HIỆU · KHÁM LS</span></div>
+    <div class="chrome-top">ONECARE365<span class="right">CHỈ SỐ SINH TỒN · KHÁM LS</span></div>
 
     <div class="sec-head">
         <table><tr>
             <td>@include('pdf._icon', ['name' => 'heartbeat', 'size' => '12mm'])</td>
-            <td><div class="title-txt">Sinh hiệu &amp; Khám lâm sàng</div><div class="desc">Đo tại thời điểm thăm khám</div></td>
+            <td><div class="title-txt">Chỉ số sinh tồn &amp; Khám lâm sàng</div><div class="desc">Đo tại thời điểm thăm khám</div></td>
         </tr></table>
     </div>
 
     <table class="cols">
         <tr>
             <td>
-                <h3 class="col-title">Sinh hiệu</h3>
+                <h3 class="col-title">Chỉ số sinh tồn</h3>
                 <table class="info-grid">
                     <tr><td class="ic">@include('pdf._icon', ['name' => 'heartbeat', 'size' => '5mm'])</td><td class="lv"><div class="info-label">Mạch</div><div class="info-value">{{ $patient->vital_pulse ? $patient->vital_pulse.' lần/phút' : '—' }}</div></td></tr>
                     <tr><td class="ic">@include('pdf._icon', ['name' => 'thermometer', 'size' => '5mm'])</td><td class="lv"><div class="info-label">Nhiệt độ</div><div class="info-value">{{ $patient->vital_temp ? $patient->vital_temp.' °C' : '—' }}</div></td></tr>
@@ -115,7 +115,7 @@
                 </table>
             </td>
             <td>
-                <h3 class="col-title">C. Khám lâm sàng</h3>
+                <h3 class="col-title">Khám lâm sàng</h3>
                 <div class="label">Toàn thân</div><div class="value">{{ $val($patient->exam_general) }}</div>
                 <div class="divider"></div>
                 <div class="label">Các bộ phận</div><div class="value">{{ $val($patient->exam_systems) }}</div>
@@ -123,7 +123,7 @@
         </tr>
     </table>
 
-    <div class="chrome-bot">Sinh hiệu · Khám lâm sàng<span class="right">{{ $page() }}</span></div>
+    <div class="chrome-bot">Chỉ số sinh tồn · Khám lâm sàng<span class="right">{{ $page() }}</span></div>
 </div>
 
 {{-- ============ 4. BMI 1 TRANG RIÊNG ============ --}}
@@ -212,6 +212,91 @@
 </div>
 @endforeach
 
+{{-- ============ CHẨN ĐOÁN HÌNH ẢNH (mỗi dịch vụ 1 trang) ============ --}}
+@php
+    $imagingGroupLabels = \App\Support\ImagingCatalog::GROUPS;
+    $imaging = $patient->imaging ?? collect();
+@endphp
+@foreach($imaging as $it)
+@php
+    $forPdfMode = $forPdf ?? false;
+    $paths = $it->allImagePaths();
+    $imgs = [];
+    foreach ($paths as $p) {
+        $disk = storage_path('app/public/'.$p);
+        if (file_exists($disk)) {
+            $imgs[] = $forPdfMode ? $disk : asset('storage/'.$p);
+        }
+    }
+    $hasImgs = count($imgs) > 0;
+@endphp
+<div class="page">
+    <div class="chrome-top">ONECARE365<span class="right">CHẨN ĐOÁN HÌNH ẢNH</span></div>
+
+    <div class="sec-head">
+        <table><tr>
+            <td>@include('pdf._icon', ['name' => 'clipboard', 'size' => '12mm'])</td>
+            <td>
+                <div class="title-txt">{{ $imagingGroupLabels[$it->group] ?? $it->group }}</div>
+                <div class="desc">{{ $it->name }}@if($it->code) · Mã {{ $it->code }}@endif</div>
+            </td>
+        </tr></table>
+    </div>
+
+    <table style="width:100%; border-collapse: collapse; margin-top: 2mm; font-size: 10.5pt;">
+        <tr>
+            <td style="width: 30mm; padding: 1mm 0; font-weight: 600; color: #10293F;">Kỹ thuật:</td>
+            <td style="padding: 1mm 0;">{{ $it->name }}</td>
+        </tr>
+    </table>
+
+    {{-- NỬA TRÊN: Mô tả --}}
+    <div style="margin-top: 3mm; font-size: 10.5pt; min-height: 120mm;">
+        <div style="font-weight: 600; color: #10293F; margin-bottom: 2mm;">Mô tả:</div>
+        <div style="padding-left: 6mm; white-space: pre-wrap; line-height: 1.55;">{{ $val($it->description) }}</div>
+    </div>
+
+    {{-- NỬA DƯỚI: Ảnh (nhiều) + Kết luận + Chữ ký BS --}}
+    <div style="border-top: 1px solid #cbd5e1; margin-top: 4mm; padding-top: 3mm;">
+        <table style="width:100%; border-collapse: collapse;">
+            <tr>
+                <td style="width: 60%; vertical-align: top; padding-right: 4mm;">
+                    <div style="font-weight: 600; color: #10293F; margin-bottom: 2mm;">Hình ảnh kết quả @if($hasImgs)({{ count($imgs) }})@endif:</div>
+                    @if($hasImgs)
+                        <table style="width:100%; border-collapse: collapse;">
+                            @php $per = count($imgs) === 1 ? 1 : 2; $maxH = count($imgs) <= 2 ? '45mm' : '32mm'; $maxW = $per === 1 ? '95mm' : '48mm'; @endphp
+                            @foreach(array_chunk($imgs, $per) as $rowImgs)
+                                <tr>
+                                    @foreach($rowImgs as $src)
+                                        <td style="text-align: center; padding: 1mm; vertical-align: top; width: {{ 100/$per }}%;">
+                                            <img src="{{ $src }}" style="display:inline-block; max-width: {{ $maxW }}; max-height: {{ $maxH }}; width: auto; height: auto; border: 1px solid #cbd5e1;">
+                                        </td>
+                                    @endforeach
+                                </tr>
+                            @endforeach
+                        </table>
+                    @else
+                        <div style="text-align:center; padding: 10mm 6mm; border: 1px dashed #cbd5e1; color: #94a3b8; font-size: 9pt;">(Chưa có ảnh kết quả)</div>
+                    @endif
+                    <div style="margin-top: 3mm; font-size: 10.5pt;">
+                        <span style="font-weight: 600; color: #10293F;">Kết luận:</span>
+                        <span style="font-weight: 700; text-transform: uppercase; color: #10293F; margin-left: 3mm;">{{ $val($it->conclusion) }}</span>
+                    </div>
+                </td>
+                <td style="width: 40%; vertical-align: top; text-align: center; padding-top: 4mm;">
+                    <div style="font-size: 10pt; color: #334155; font-style: italic;">Ngày {{ now()->format('d') }} tháng {{ now()->format('m') }} năm {{ now()->format('Y') }}</div>
+                    <div style="font-weight: 700; margin-top: 2mm; letter-spacing: 1px;">BÁC SĨ CHUYÊN KHOA</div>
+                    <div style="height: 20mm;"></div>
+                    <div style="font-weight: 700;">{{ $val($it->doctor_name) }}</div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="chrome-bot">Chẩn đoán hình ảnh · {{ $imagingGroupLabels[$it->group] ?? $it->group }}<span class="right">{{ $page() }}</span></div>
+</div>
+@endforeach
+
 {{-- ============ CHẨN ĐOÁN & HƯỚNG XỬ TRÍ ============ --}}
 <div class="page">
     <div class="chrome-top">ONECARE365<span class="right">E/F · CHẨN ĐOÁN</span></div>
@@ -219,14 +304,14 @@
     <div class="sec-head">
         <table><tr>
             <td>@include('pdf._icon', ['name' => 'clipboard', 'size' => '12mm'])</td>
-            <td><div class="title-txt">Chẩn đoán &amp; Hướng xử trí</div><div class="desc">Kết luận của bác sĩ sau thăm khám.</div></td>
+            <td><div class="title-txt">Chẩn đoán &amp; Điều trị</div><div class="desc">Kết luận của bác sĩ sau thăm khám.</div></td>
         </tr></table>
     </div>
 
-    <h3 class="col-title">E. Chẩn đoán</h3>
+    <h3 class="col-title">Chẩn đoán</h3>
     <div class="note-block" style="min-height: 60mm; margin-bottom: 8mm;">{{ $val($patient->diagnosis) }}</div>
 
-    <h3 class="col-title">F. Hướng xử trí</h3>
+    <h3 class="col-title">Hướng điều trị</h3>
     <div class="note-block" style="min-height: 60mm;">{{ $val($patient->treatment) }}</div>
 
     @if($patient->followup_date)
@@ -236,7 +321,7 @@
         </div>
     @endif
 
-    <div class="chrome-bot">E/F · Chẩn đoán & Hướng xử trí<span class="right">{{ $page() }}</span></div>
+    <div class="chrome-bot">Chẩn đoán & Điều trị<span class="right">{{ $page() }}</span></div>
 </div>
 
 {{-- ============ CHỮ KÝ + GHI CHÚ ============ --}}

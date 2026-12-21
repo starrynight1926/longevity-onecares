@@ -12,10 +12,10 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         User::updateOrCreate(
-            ['email' => 'admin@longevity.com'],
+            ['username' => 'admin'],
             [
                 'name' => 'Admin OneCare',
-                'password' => '59@ntn',
+                'password' => '59ntn',
                 'is_admin' => true,
             ],
         );

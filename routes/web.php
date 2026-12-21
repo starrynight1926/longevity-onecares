@@ -15,11 +15,13 @@ Route::post('/logout', [LoginController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
+Route::get('patients/{patient}/result', [PatientController::class, 'result'])->name('patients.result');
+Route::get('patients/{patient}/pdf', [PatientController::class, 'pdf'])->name('patients.pdf');
+
 Route::middleware('auth')->group(function () {
     Route::view('/dashboard', 'dashboard')->name('dashboard');
 
     Route::get('patients/{patient}/pdf/preview', [PatientController::class, 'pdfPreview'])->name('patients.pdf.preview');
-    Route::get('patients/{patient}/pdf', [PatientController::class, 'pdf'])->name('patients.pdf');
     Route::resource('patients', PatientController::class);
 
     Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
